@@ -1,0 +1,13 @@
+{
+  "export_dir": "C:\\Users\\aleja\\Desktop\\TFG\\Experimentos",
+  "log_level": "INFO",
+  "visa_timeout_ms": 3000,
+  "use_mock_when_no_visa": false,
+  "force_mock_backend": true,
+  "mock_resources": {
+    "USB0::0x1111::0x0001::PSU001::INSTR": "ACME,PSU-100,PSU001,1.0",
+    "USB0::0x2222::0x0002::DMM001::INSTR": "ACME,DMM-500,DMM001,1.0",
+    "USB0::0x3333::0x0003::GEN001::INSTR": "ACME,FG-200,GEN001,1.0",
+    "USB0::0x4444::0x0004::SCO001::INSTR": "ACME,DSO-300,SCO001,1.0"
+  }
+}

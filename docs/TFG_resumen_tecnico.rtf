@@ -1,0 +1,70 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0 Calibri;}{\f1 Consolas;}}
+\fs24
+\b Resumen t\u233?cnico del proyecto TFG VISA Platform\b0\par
+\par
+\b 1. Prop\u243?sito del proyecto\b0\par
+Este proyecto implementa una plataforma de escritorio en Python para automatizaci\u243?n y control de instrumentos de laboratorio mediante VISA y comandos SCPI. La idea principal es disponer de una base modular, mantenible y extensible que permita detectar instrumentos conectados, identificarlos autom\u225?ticamente, asignarles un driver adecuado, manejarlos desde una GUI, ejecutar automatizaciones sencillas y exportar resultados a CSV.\par
+\par
+\b 2. Estado actual\b0\par
+Actualmente el proyecto ya dispone de arquitectura modular por capas, GUI funcional en Tkinter/ttk, configuraci\u243?n persistente en JSON, sistema de logs en fichero y panel visual, backend VISA real con fallback mock, clasificaci\u243?n por *IDN?, drivers concretos reales para varios instrumentos, control manual por tipo de instrumento, automatizaciones monoinstrumento, exportaci\u243?n CSV organizada y tests autom\u225?ticos.\par
+\par
+\b 3. Arquitectura general\b0\par
+La estructura del proyecto est\u225? separada en varias capas:\par
+- \b core\b0 : infraestructura com\u250?n, VISA, configuraci\u243?n, logs y utilidades.\par
+- \b instruments\b0 : clases base por tipo y drivers concretos reales.\par
+- \b gui\b0 : vistas Tkinter y presenters para desacoplar la l\u243?gica de la interfaz.\par
+- \b automation\b0 : secuencias reutilizables y ejecuci\u243?n de automatizaciones.\par
+- \b data\b0 : exportaci\u243?n CSV y soporte de persistencia.\par
+- \b tests\b0 : validaci\u243?n de clasificaci\u243?n, drivers, mocks y secuencias.\par
+\par
+\b 4. Flujo principal de la aplicaci\u243?n\b0\par
+1. El usuario escanea recursos VISA.\par
+2. La aplicaci\u243?n conecta a un recurso.\par
+3. Se consulta *IDN?.\par
+4. Se clasifica el tipo de instrumento.\par
+5. Se intenta resolver un driver concreto mediante la factor\u237?a.\par
+6. La GUI muestra control manual y automatizaci\u243?n seg\u250?n el tipo detectado.\par
+7. Si existe driver real se usa; si no, se emplea sesi\u243?n directa o un mock compatible.\par
+\par
+\b 5. Instrumentos reales integrados\b0\par
+\b Keithley 2280S-60-3\b0 : fuente programable real, con tensi\u243?n, l\u237?mite de corriente, salida ON/OFF y medida de tensi\u243?n/corriente.\par
+\b Keithley 2450\b0 : integrado como \b SMU\b0 , con source/measure de tensi\u243?n y corriente, l\u237?mites y salida.\par
+\b Keysight/Agilent InfiniiVision 2000 X-Series\b0 : integrado como \b osciloscopio\b0 , con autoscale, run, stop, single y medidas b\u225?sicas (frecuencia, Vpp, Vrms, media).\par
+\par
+\b 6. Drivers concretos\b0\par
+La resoluci\u243?n de drivers se hace en \f1 instruments/driver_factory.py\f0 . Actualmente: Keithley 2280S -> fuente, Keithley 2450 -> SMU, Keysight 2000 X -> osciloscopio. Si no hay coincidencia exacta, la aplicaci\u243?n sigue funcionando sin romperse.\par
+\par
+\b 7. GUI\b0\par
+\b main_window.py\b0 coordina vistas, estado global, sesi\u243?n actual, tipo actual y driver concreto.\par
+\b home_view.py\b0 permite escanear, seleccionar, conectar e identificar recursos.\par
+\b instrument_view.py\b0 construye paneles distintos seg\u250?n el tipo: fuente, SMU, osciloscopio, mult\u237?metro o generador.\par
+\b settings_view.py\b0 permite ajustar exportaci\u243?n, timeout VISA y fallback mock.\par
+\b log_panel.py\b0 muestra el logging dentro de la aplicaci\u243?n.\par
+\par
+\b 8. Presenters\b0\par
+\b instrument_manual_presenter.py\b0 encapsula operaciones manuales por tipo, con validaci\u243?n, ejecuci\u243?n en hilo y fallback a mock.\par
+\b instrument_automation_presenter.py\b0 hace lo mismo para automatizaciones, construyendo configuraciones y disparando las secuencias adecuadas.\par
+\par
+\b 9. Automatizaciones implementadas\b0\par
+- Barrido de tensi\u243?n para fuente.\par
+- Barrido de tensi\u243?n para SMU.\par
+- Adquisici\u243?n peri\u243?dica de mult\u237?metro.\par
+- Barrido de frecuencia para generador.\par
+- Adquisici\u243?n peri\u243?dica de medidas de osciloscopio.\par
+\par
+\b 10. Exportaci\u243?n CSV\b0\par
+La exportaci\u243?n est\u225? centralizada en \f1 data/csv_logger.py\f0 . Se generan cabeceras expl\u237?citas, ficheros en UTF-8 con BOM para compatibilidad con Excel, rutas organizadas por instrumento/secuencia y nombres con timestamp.\par
+\par
+\b 11. Mocks\b0\par
+La aplicaci\u243?n puede funcionar sin hardware real gracias a recursos mock VISA y mocks por tipo de instrumento. Esto permite seguir desarrollando y probando GUI, presenters, automatizaci\u243?n y exportaci\u243?n fuera del laboratorio.\par
+\par
+\b 12. Tests\b0\par
+La suite actual valida clasificaci\u243?n por IDN, fallback mock, drivers reales simulados, secuencias de fuente, SMU y osciloscopio, y estructuras CSV. Esto aporta una base razonable de verificaci\u243?n para el TFG.\par
+\par
+\b 13. Qu\u233? no est\u225? hecho todav\u237?a\b0\par
+No se ha implementado todav\u237?a captura completa de waveform, gr\u225?ficas en vivo, sincronizaci\u243?n multiinstrumento, soporte Ethernet avanzado, ni drivers exhaustivos de todos los comandos de cada equipo. Estas partes se dejan como ampliaciones futuras.\par
+\par
+\b 14. Valoraci\u243?n global\b0\par
+El proyecto ya dispone de una base t\u233?cnica seria para continuar el TFG: arquitectura modular, GUI funcional, soporte real y mock, integraci\u243?n incremental de instrumentos reales, automatizaciones b\u225?sicas, exportaci\u243?n y tests. Es un estado suficientemente s\u243?lido como para defender decisiones de dise\u241?o, justificar ampliaciones futuras y seguir validando en laboratorio.\par
+}
